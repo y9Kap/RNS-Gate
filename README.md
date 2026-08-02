@@ -1,5 +1,7 @@
 # RNS-Gate
 
+Подробные требования, инструкции для Linux, Windows и macOS, а также проверка и запись готового образа приведены в [BUILDING.md](BUILDING.md).
+
 ## Objective
 
 Create a standalone device for access and routing within the Reticulum Network Stack 
