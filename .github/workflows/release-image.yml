@@ -1,0 +1,45 @@
+name: Release RNS-Gate image
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    name: Build and publish sdcard image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v4
+
+      - name: Install Buildroot host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes bc bison build-essential cpio file flex libncurses-dev patch python3 rsync unzip wget xz-utils
+
+      - name: Build image
+        working-directory: Firmware/system
+        run: |
+          bash config.sh
+          make -C buildroot-2026.02.1 \
+            BR2_EXTERNAL="$PWD/br2_external" \
+            O="$PWD/output_gate" \
+            -j"$(nproc)"
+          install -D -m 0644 output_gate/images/sdcard.img ../../outsideBuild/sdcard.img
+          (
+            cd ../..
+            sha256sum outsideBuild/sdcard.img > outsideBuild/sdcard.img.sha256
+          )
+
+      - name: Publish image in GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            outsideBuild/sdcard.img
+            outsideBuild/sdcard.img.sha256
